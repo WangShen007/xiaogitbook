@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "packageName": "studio.gitnote.paper",
-  "versionCode": 5,
-  "versionName": "1.4",
-  "apkUrl": "https://github.com/WangShen007/xiaogitbook/releases/download/v1.4/xiaogitbook-1.4.apk",
-  "sizeBytes": 2334824,
-  "sha256": "d529dfdd90bc97ac719dabdf0a1ce1e10a41a8a7124912686356d6dc5408c8e3",
-  "notes": "新增免登录检查 GitHub 正式版、手动检查与自动检查开关。确认后下载，校验包名、版本、SHA-256 与正式签名再交系统安装。保留 1.3 的平滑翻页、项目配图和本机收藏。"
+  "versionCode": 6,
+  "versionName": "1.5",
+  "apkUrl": "https://github.com/WangShen007/xiaogitbook/releases/download/v1.5/xiaogitbook-1.5.apk",
+  "sizeBytes": 2343143,
+  "sha256": "123d597166fdf4d5f09b1f7ba26bd566eca4378bc5f5f05d5bbbec3ceec1ea0b",
+  "notes": "重做关注／发现／最新、频道和底栏的连续动效；快速切换时指示条从当前位置转向。新增方向一致的页面交叠、左右轻扫、刷新加载反馈和详情返回位置保留，可开启轻动效。保留 GitHub 免登录检查更新、分页、图片和收藏。"
 }

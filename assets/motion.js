@@ -2,7 +2,7 @@
 // The list keeps the same scroll container, cards and decoded images while paging.
 const flow={pane:null,stream:null,ids:new Set(),order:[],byId:new Map(),job:0,serial:0,added:0,last:null,lastState:'',closeTimer:0,observer:null,hits:new Set()};
 const lowMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-function syncMotion(){document.documentElement.classList.toggle('quiet-motion',lowMotion.matches||localStorage.getItem('paper.quiet.motion')==='1')}
+function syncMotion(){let quiet=lowMotion.matches;try{quiet=quiet||localStorage.getItem('paper.quiet.motion')==='1';}catch(_){}document.documentElement.classList.toggle('quiet-motion',quiet);document.dispatchEvent(new Event('paper-motion'));}
 syncMotion();if(lowMotion.addEventListener)lowMotion.addEventListener('change',syncMotion);
 function flowStatus(s,tail){
  const limit=/限流/.test(s.msg||''),busy=s.busy||s.painting;
@@ -20,19 +20,16 @@ function flowStatus(s,tail){
 }
 function flowTail(){return '<div id="feedTail" aria-live="polite"><div class="flow-tailbox" data-mode="ready"><div class="flow-icon" aria-hidden="true"><i></i><i></i><i></i></div><div class="flow-tailcopy"><b class="flow-title">继续翻阅</b><small class="flow-sub">再往下滑，自动加载下一批</small></div>'+b('morefeed','下一页','flow-more')+'</div><div class="flow-rule" aria-hidden="true"><i></i></div></div>';}
 function feedback(s){
- if(!active(s)||flow.pane!==document.getElementById('streamPane'))return;
+ if(!active(s)||!flow.pane||!flow.pane.isConnected)return;
  const tail=flow.pane&&flow.pane.querySelector('#feedTail');if(tail)flowStatus(s,tail);
 }
-function flowNewGrid(pane){let g=pane.querySelector('.grid');if(g)return g;const em=pane.querySelector('.empty');if(em)em.remove();g=document.createElement('div');g.className='grid';g.innerHTML='<div class="col"></div><div class="col"></div>';pane.insertBefore(g,pane.querySelector('#feedTail'));return g}
-function mountFlow(){
- const pane=document.querySelector('#streamPane');flow.job++;flow.pane=pane;flow.byId=new Map();flow.order=[];flow.ids=new Set();if(!pane)return;
+function flowNewGrid(pane){let g=pane.querySelector('.grid');if(g)return g;const em=pane.querySelectorAll('.empty,.stream-skeleton');for(const x of em)x.remove();g=document.createElement('div');g.className='grid';g.innerHTML='<div class="col"></div><div class="col"></div>';pane.insertBefore(g,pane.querySelector('#feedTail'));return g}
+function mountFlow(pane){
+ if(arrivalObserver){arrivalObserver.disconnect();arrivalObserver=null;}flow.job++;flow.pane=pane;flow.byId=new Map();flow.order=[];flow.ids=new Set();if(!pane)return;
  const s=getStream();s.painting=false;flow.stream=s;const cols=pane.querySelectorAll('.grid>.col');if(cols.length===2){const a=Array.from(cols[0].children),b=Array.from(cols[1].children);for(let i=0;i<Math.max(a.length,b.length);i++)for(const e of [a[i],b[i]])if(e&&e.dataset.v){const id=e.dataset.v.toLowerCase();flow.ids.add(id);flow.byId.set(id,e);flow.order.push(e.dataset.v);}}
  s.drawOrder=flow.order.slice();feedback(s);
- let pullY=null,armed=false,last=0;
- pane.addEventListener('touchstart',e=>{pullY=pane.scrollTop<1?e.touches[0].clientY:null;armed=false;},{passive:true});
- pane.addEventListener('touchmove',e=>{if(pullY===null)return;const d=e.touches[0].clientY-pullY;if(d<0||pane.scrollTop>2)return;const t=performance.now();if(t-last<40)return;last=t;armed=d>=85;
- const l=pane.querySelector('.liveline');if(l&&!s.busy&&rt.tab!=='关注'){l.dataset.pull=armed?'armed':'pull';l.children[1].textContent=armed?'松手刷新':'继续下拉刷新';}},{passive:true});
- pane.addEventListener('touchend',()=>{pullY=null;const l=pane.querySelector('.liveline');if(l)delete l.dataset.pull;feedback(s)},{passive:true});
+ for(const e of flow.byId.values())if(e.classList.contains('arrival')&&!e.classList.contains('arriving'))armArrival(e);
+
 }
 function initialOrder(s,ids){
  if(!s.drawOrder||!s.drawOrder.length||rt.tab==='关注')return ids;
@@ -40,8 +37,8 @@ function initialOrder(s,ids){
 }
 function patchFlow(s,reset){
  if(!active(s))return;
- const pane=document.getElementById('streamPane');if(!pane||flow.pane!==pane){redrawFeed(s);return}
- const grid=flowNewGrid(pane),cols=grid.children,wanted=projectList(s),token=++flow.job;
+ const pane=flow.pane;if(!pane||!pane.isConnected){redrawFeed(s);return}
+ const wanted=projectList(s),token=++flow.job;if(!wanted.length&&!flow.order.length){const em=pane.querySelectorAll('.empty,.stream-skeleton');for(const x of em)x.remove();pane.querySelector('#feedTail')?.insertAdjacentHTML('beforebegin',feedEmpty(s,false));feedback(s);return;}const grid=flowNewGrid(pane),cols=grid.children;
  // If a reset response arrives after the reader already scrolled away, never bump them back up.
  const replace=reset&&pane.scrollTop<24,added=[];const old=flow.byId;let newFirst=null;
  if(replace){
@@ -76,11 +73,4 @@ let arrivalObserver=null;function armArrival(el){
 }
 document.addEventListener('animationend',e=>{if(e.animationName==='paper-arrive'){e.target.classList.remove('arrival','arriving');e.target.style.removeProperty('--stagger')}});
 const visibleCovers=new Set();
-function renderMotion(page){
- if(arrivalObserver){arrivalObserver.disconnect();arrivalObserver=null;}
- const prior=flow.last;flow.last=page;mountFlow();
- if(prior&&prior!==page&&!document.documentElement.classList.contains('quiet-motion')){
- const surface=app.querySelector('.scroll, .welcome, .pubbox');if(surface)surface.animate?.([{opacity:.84,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:170,easing:'cubic-bezier(.2,.7,.25,1)'});
- }
-}
 function syncLike(id){const el=flow.byId.get(id.toLowerCase());if(!el||!el.isConnected)return false;const btn=el.querySelector('.minihe');if(!btn)return false;const yes=!!L.likes[id];btn.classList.toggle('hot',yes);btn.setAttribute('aria-pressed',String(yes));btn.innerHTML=ic('heart',15,yes)+' '+(yes?1:0);if(!document.documentElement.classList.contains('quiet-motion'))btn.querySelector('svg')?.animate?.([{transform:'scale(.85)'},{transform:'scale(1.19)',offset:.5},{transform:'scale(1)'}],{duration:230});return true;}

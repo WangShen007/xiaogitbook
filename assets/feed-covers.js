@@ -60,7 +60,7 @@ async function findCardCover(full){
   coverLive.delete(full);stampCover(p);queueCoverWork();
  }
 }
-function watchCardsRoot(){return document.querySelector('#app .scroll');}
+function watchCardsRoot(){return rt.page==='feed'?flow.pane:document.querySelector('#app .scroll:not(.paper-ghost)');}
 function queueCoverWork(delay=55){if(coverTimer)return;coverTimer=setTimeout(()=>{coverTimer=0;pumpCovers()},delay);}
 function pumpCovers(){
  if(!window.Pocket||document.hidden||navigator.onLine===false||coverLive.size>=coverParallel)return;

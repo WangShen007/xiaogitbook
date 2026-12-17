@@ -1,9 +1,9 @@
 /* Small, compositor-only gestures; no animated blur/filter, no whole-list fade on paging. */
-#streamPane{overflow-anchor:none}
-#streamPane .liveline{min-height:34px}
-#streamPane .liveline.working .live-dot{background:#df6754;animation:paper-breathe 950ms ease-in-out infinite}
-#streamPane .liveline[data-pull] .live-dot{background:#e5a581;box-shadow:0 0 0 3px #f7e6d8}
-#streamPane .liveline[data-pull=armed] .live-dot{background:#cf5747;box-shadow:0 0 0 4px #ffdbd3}
+.feed-pane{overflow-anchor:none}
+.feed-pane .liveline{min-height:34px}
+.feed-pane .liveline.working .live-dot{background:#df6754;animation:paper-breathe 950ms ease-in-out infinite}
+.feed-pane .liveline[data-pull] .live-dot{background:#e5a581;box-shadow:0 0 0 3px #f7e6d8}
+.feed-pane .liveline[data-pull=armed] .live-dot{background:#cf5747;box-shadow:0 0 0 4px #ffdbd3}
 #feedTail{padding:14px 14px 100px;min-height:100px;color:#615852;box-sizing:content-box}
 .flow-tailbox{box-sizing:border-box;min-height:65px;display:flex;gap:12px;align-items:center;text-align:left;padding:11px 13px;background:#f9f6f2;border:1px solid #ece5df;border-radius:16px}
 .flow-tailcopy{flex:1;min-width:0}.flow-tailcopy b,.flow-tailcopy small{display:block}.flow-tailcopy b{font-size:13px;line-height:1.4;font-weight:670}.flow-tailcopy small{font-size:10px;color:#71655e;line-height:1.45;margin:2px 0 0}
@@ -16,11 +16,11 @@
 @keyframes paper-meter{from{transform:scaleY(.48)}to{transform:scaleY(1.06)}}
 @keyframes paper-breathe{50%{opacity:.45}}
 @keyframes paper-arrive{from{opacity:.55;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-#streamPane .arriving{animation:paper-arrive 260ms cubic-bezier(.16,.78,.24,1) var(--stagger,0ms) both}
-#streamPane .card{contain:layout paint style;content-visibility:visible}
-#streamPane .card-visual{position:relative;height:0;padding-top:61.728%;box-sizing:content-box;aspect-ratio:auto}
-#streamPane .card-visual>.cardshot{position:absolute;inset:0;width:100%;height:100%}
-#streamPane .card-visual.no-art{border:none}
+.feed-pane .arriving{animation:paper-arrive 260ms cubic-bezier(.16,.78,.24,1) var(--stagger,0ms) both}
+.feed-pane .card{contain:layout paint style;content-visibility:visible}
+.feed-pane .card-visual{position:relative;height:0;padding-top:61.728%;box-sizing:content-box;aspect-ratio:auto}
+.feed-pane .card-visual>.cardshot{position:absolute;inset:0;width:100%;height:100%}
+.feed-pane .card-visual.no-art{border:none}
 .cardshot.pic-ready{animation:paper-pic 180ms ease-out}
 @keyframes paper-pic{from{opacity:.45}to{opacity:1}}
 .card:active{background:#fbf5f1}.dock button,.cats button,.filters button,.linebtn,.refresh-act,button.icon{transition:background-color 140ms,color 140ms,transform 120ms}.dock button:active,.cats button:active,.filters button:active,.linebtn:active,.refresh-act:active{transform:scale(.96);background:#f2e9e3}
